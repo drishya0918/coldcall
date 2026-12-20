@@ -4,7 +4,9 @@ param(
   [string]$Stack = "coldcall",
   [string]$Region = "ap-south-1"
 )
-$ErrorActionPreference = "Stop"
+# Native tools (sam, aws) write progress to stderr; with "Stop", Windows PowerShell 5.1 would abort on it.
+# Each step checks $LASTEXITCODE instead.
+$ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
 
 sam deploy --template-file template.yaml --stack-name $Stack --region $Region `
