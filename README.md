@@ -47,7 +47,7 @@ with no app and no reading needed.
 
 | Service | Role |
 |---|---|
-| **AWS Lambda** (Node.js 20, arm64) | API, and the nightly broadcast |
+| **AWS Lambda** (Node.js 24, arm64) | API, and the nightly broadcast |
 | **Amazon EventBridge** | Runs the broadcast every evening at 6 PM IST |
 | **Amazon Polly** | Speaks the bulletin in Hindi or Indian English. This is the voice workers hear. |
 | **Amazon DynamoDB** | Workers, shelters and the delivery log (expires after 7 days) |

@@ -4,7 +4,7 @@ Description: ColdCall - nightly Hindi voice cold and fog bulletins for outdoor w
 
 Globals:
   Function:
-    Runtime: nodejs20.x
+    Runtime: nodejs24.x
     CodeUri: src/
     Timeout: 29
     MemorySize: 256
