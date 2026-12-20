@@ -293,6 +293,26 @@ function showBulletin(bulletin, worker) {
   countDown(metrics.querySelector("strong"), forecast.minTempC, " °C");
 }
 
+// Warm, gentle Indian women's voices, best first (Edge/Windows natural voices, then Windows, Google, Apple).
+const GENTLE_VOICES = {
+  hi: ["swara", "kalpana", "google हिन्दी", "lekha", "hi-in-female"],
+  en: ["neerja", "heera", "veena", "google english (india)", "en-in-female"],
+};
+const MALE_VOICES = /hemant|madhur|prabhat|rishi|ravi|arjun|male/i;
+function gentleVoice(lang) {
+  const voices = window.speechSynthesis?.getVoices() || [];
+  const code = lang === "hi" ? "hi-in" : "en-in";
+  const local = voices.filter((voice) => voice.lang.toLowerCase().replace("_", "-") === code);
+  for (const name of GENTLE_VOICES[lang] || []) {
+    const match = local.find((voice) => voice.name.toLowerCase().includes(name))
+      || voices.find((voice) => voice.name.toLowerCase().includes(name));
+    if (match) return match;
+  }
+  return local.find((voice) => !MALE_VOICES.test(voice.name)) || local[0] || null;
+}
+// Some browsers load their voice list late; asking once warms it up.
+window.speechSynthesis?.getVoices();
+
 function stopVoice() {
   playback += 1;
   if (audio) audio.pause();
@@ -343,10 +363,9 @@ async function speak(message, lang, hooks = {}) {
       const speech = window.speechSynthesis;
       const utterance = new SpeechSynthesisUtterance(message);
       utterance.lang = lang === "hi" ? "hi-IN" : "en-IN";
-      const voices = speech.getVoices();
-      utterance.voice = voices.find((voice) => voice.lang.toLowerCase() === utterance.lang.toLowerCase())
-        || voices.find((voice) => voice.lang.toLowerCase().split("-")[0] === lang)
-        || null;
+      utterance.voice = gentleVoice(lang);
+      utterance.rate = 0.88;  // unhurried, like someone talking to you kindly
+      utterance.pitch = 1.04;
       utterance.onstart = () => { if (current()) hooks.start?.(); };
       utterance.onend = finish;
       utterance.onerror = report;

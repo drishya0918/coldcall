@@ -63,19 +63,43 @@ function snsNotifier(topicArn, client = new SNSClient({})) {
   };
 }
 
-function pollySpeaker(client = new PollyClient({})) {
-  const say = (Text, lang, VoiceId, Engine) => client.send(new SynthesizeSpeechCommand({
-    Text, OutputFormat: 'mp3', VoiceId, Engine, LanguageCode: lang === 'en' ? 'en-IN' : 'hi-IN',
-  }));
+/**
+ * The bulletin voice: a warm, gentle Indian woman's voice.
+ * 1. Kiara, Polly's generative Hindi + Indian-English female voice (most natural). Generative voices
+ *    are not offered in Mumbai, so this one call goes to Singapore (ap-southeast-1).
+ * 2. Kajal, neural, in the Lambda's own region, slowed slightly with SSML for a calmer delivery.
+ * 3. Kajal without SSML, then Aditi (standard) as the last resort.
+ */
+const GENERATIVE_REGION = process.env.POLLY_GENERATIVE_REGION || 'ap-southeast-1';
+
+function escapeSsml(t) {
+  return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+function pollySpeaker(local = new PollyClient({}), generative = new PollyClient({ region: GENERATIVE_REGION })) {
   return async function speak(text, lang) {
-    let r;
-    try {
-      r = await say(text, lang, 'Kajal', 'neural'); // natural Hindi / Indian-English neural voice
-    } catch {
-      r = await say(text, lang, 'Aditi', 'standard'); // fallback where neural isn't available
+    const LanguageCode = lang === 'en' ? 'en-IN' : 'hi-IN';
+    const attempts = [
+      () => generative.send(new SynthesizeSpeechCommand({ Text: text, OutputFormat: 'mp3', VoiceId: 'Kiara', Engine: 'generative', LanguageCode })),
+      () => local.send(new SynthesizeSpeechCommand({
+        Text: `<speak><prosody rate="90%">${escapeSsml(text)}</prosody></speak>`, TextType: 'ssml',
+        OutputFormat: 'mp3', VoiceId: 'Kajal', Engine: 'neural', LanguageCode,
+      })),
+      () => local.send(new SynthesizeSpeechCommand({ Text: text, OutputFormat: 'mp3', VoiceId: 'Kajal', Engine: 'neural', LanguageCode })),
+      () => local.send(new SynthesizeSpeechCommand({ Text: text, OutputFormat: 'mp3', VoiceId: 'Aditi', Engine: 'standard', LanguageCode })),
+    ];
+    let lastError;
+    for (const attempt of attempts) {
+      try {
+        const r = await attempt();
+        const bytes = await r.AudioStream.transformToByteArray();
+        return { audioBase64: Buffer.from(bytes).toString('base64'), contentType: 'audio/mpeg' };
+      } catch (err) {
+        lastError = err;
+        console.warn('voice fallback:', err.name || err.message);
+      }
     }
-    const bytes = await r.AudioStream.transformToByteArray();
-    return { audioBase64: Buffer.from(bytes).toString('base64'), contentType: 'audio/mpeg' };
+    throw lastError;
   };
 }
 
