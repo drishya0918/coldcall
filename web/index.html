@@ -1,0 +1,92 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ColdCall</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="vendor/three.r134.min.js"></script>
+  <script defer src="vendor/vanta.fog.min.js"></script>
+  <script defer src="fog.js"></script>
+</head>
+<body>
+<div id="fog-bg" aria-hidden="true"></div>
+<main>
+  <section class="dashboard" aria-labelledby="dashboard-title">
+    <header class="brand">
+      <p class="eyebrow" id="dashboard-title">NGO volunteer dashboard</p>
+      <h1><span>ColdCall</span><span lang="hi">ठंड की ख़बर, हर फ़ोन पर</span></h1>
+      <p>A nightly cold, fog and shelter bulletin for outdoor workers on basic phones.</p>
+    </header>
+    <section class="panel">
+      <h2>Register a worker</h2>
+      <form id="worker-form">
+        <label>Name<input name="name" value="Ramesh" required></label>
+        <label>Phone<input name="phone" value="9876543210" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></label>
+        <label>Area<select name="areaId" required data-areas><option value="">Loading areas…</option></select></label>
+        <label>Occupation<select name="occupation"><option value="rickshaw">Rickshaw / auto driver</option><option value="guard">Night guard</option><option value="vendor">Street vendor</option><option value="construction">Construction worker</option><option value="other">Other</option></select></label>
+        <label>Language<select name="lang"><option value="hi">Hindi</option><option value="en">English</option></select></label>
+        <label class="wide">Contact email (optional)<input name="contactEmail" type="email" aria-describedby="email-hint"><small id="email-hint">NGO or family email also gets the bulletin; AWS sends a confirmation email first.</small></label>
+        <button class="primary">Register worker</button>
+      </form>
+      <p class="status" id="worker-status" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Workers</h2>
+      <div id="workers">Loading workers…</div>
+      <button class="primary" id="broadcast">Send tonight's bulletin to everyone</button>
+      <p class="status" id="broadcast-status" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Night shelters</h2>
+      <div id="shelters">Loading shelters…</div>
+      <h3>Add shelter</h3>
+      <form id="shelter-form">
+        <label>Name<input name="name" required></label>
+        <label>Area<select name="areaId" required data-areas><option value="">Loading areas…</option></select></label>
+        <label>Capacity<input name="capacity" type="number" min="1" required></label>
+        <label>Free beds<input name="bedsFree" type="number" min="0" required></label>
+        <button>Add shelter</button>
+      </form>
+      <p class="status" id="shelter-status" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Delivery log</h2>
+      <p class="status" id="log-status" role="status"></p>
+      <div id="log">Loading delivery log…</div>
+    </section>
+  </section>
+  <section class="listener" aria-labelledby="listener-title">
+    <h2 class="eyebrow" id="listener-title">What the worker hears</h2>
+    <section class="panel" aria-labelledby="bulletin-title">
+      <h2 id="bulletin-title">Tonight’s bulletin</h2>
+      <div id="bulletin">Register a worker or select “Preview bulletin” to see their local forecast.</div>
+      <button class="primary" id="play" disabled>▶ Play voice</button>
+      <p class="status" id="bulletin-status" role="status"></p>
+    </section>
+    <section class="panel simulator" aria-labelledby="phone-title">
+      <h2 id="phone-title">Try a missed call</h2>
+      <p>Enter the worker’s number and press the green call key. Press 1 after the incoming call to replay.</p>
+      <div class="phone">
+        <div class="earpiece" aria-hidden="true"></div>
+        <div class="lcd">
+          <div id="lcd-status" role="status">ColdCall</div>
+          <label for="dial">Worker’s number</label>
+          <input id="dial" type="tel" inputmode="numeric" maxlength="10" value="9876543210">
+          <div class="lcd-window"><p id="lcd-message"></p></div>
+        </div>
+        <div class="call-keys">
+          <button id="call" aria-label="Place missed call">☎ Call</button>
+          <button id="end" aria-label="End call">■ End</button>
+        </div>
+        <div id="keypad" class="keypad" aria-label="Phone keypad"></div>
+      </div>
+      <p class="status" id="phone-status" role="status"></p>
+      <p class="note">On AWS this is a real phone line (Amazon Connect / a telecom partner). Here we simulate the call.</p>
+    </section>
+  </section>
+</main>
+</body>
+</html>

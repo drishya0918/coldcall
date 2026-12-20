@@ -1,0 +1,3 @@
+Vanta JS v0.5.24 (vanta.fog.min.js), by Teng Bao. MIT License.
+https://github.com/tengbao/vanta
+Fog effect adapted by Vanta from The Book of Shaders (Patricio Gonzalez Vivo).

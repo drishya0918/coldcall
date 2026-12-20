@@ -1,0 +1,9 @@
+{
+  "name": "coldcall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nightly Hindi voice cold and fog bulletins for outdoor workers on basic phones, on AWS Lambda, EventBridge, DynamoDB, SNS and Polly",
+  "scripts": { "start": "node local/server.js", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
