@@ -1,12 +1,12 @@
 ﻿:root {
   color-scheme: dark;
   font: 16px/1.5 "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
-  color: #f4f3f7;
-  background: #10182b;
-  --panel: #19243a;
-  --line: #3d4b66;
-  --muted: #bdc8db;
-  --amber: #ffd18a;
+  color: #eef5ff;
+  background: #08152a;
+  --panel: #0f2341;
+  --line: #2b4a75;
+  --muted: #a9c3e4;
+  --accent: #8fd0ff;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -14,13 +14,13 @@ body { margin: 0; }
 main { max-width: 1170px; margin: auto; padding: 36px 24px; display: grid; grid-template-columns: 1.16fr 1fr; gap: 24px; }
 main > section { min-width: 0; }
 .brand, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin-bottom: 16px; }
-.has-fog :is(.brand, .panel) { background: rgba(25, 36, 58, .81); backdrop-filter: blur(10px); }
-.eyebrow { color: var(--amber); font-size: .79rem; letter-spacing: .13em; text-transform: uppercase; font-weight: 750; }
+.has-fog :is(.brand, .panel) { background: rgba(15, 35, 65, .8); backdrop-filter: blur(10px); }
+.eyebrow { color: var(--accent); font-size: .79rem; letter-spacing: .13em; text-transform: uppercase; font-weight: 750; }
 .listener > .eyebrow { margin: 0 0 12px; }
 h1, h2, h3, p { margin: 0 0 10px; }
 h1 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.12; }
 h1 span { display: block; }
-h1 span + span { color: var(--amber); font-size: .53em; margin-top: 6px; }
+h1 span + span { color: var(--accent); font-size: .53em; margin-top: 6px; }
 h2 { font-size: 1.27rem; }
 h3 { font-size: 1rem; margin-top: 14px; }
 .brand p:last-child, small, .note, .meta { color: var(--muted); }
@@ -28,20 +28,20 @@ form, .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))
 label { display: grid; gap: 4px; font-size: .9rem; }
 .wide { grid-column: 1 / -1; }
 input, select, button { font: inherit; border: 1px solid var(--line); border-radius: 8px; }
-input, select { width: 100%; padding: 9px; color: inherit; background: #111a2d; }
-button { cursor: pointer; padding: 8px 12px; font-weight: 700; color: inherit; background: #293750; }
+input, select { width: 100%; padding: 9px; color: inherit; background: #0a1a33; }
+button { cursor: pointer; padding: 8px 12px; font-weight: 700; color: inherit; background: #1a3a64; }
 button:hover:not(:disabled) { filter: brightness(1.18); }
 button:disabled { opacity: .55; cursor: default; }
-:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
-.primary { background: var(--amber); color: #211709; border-color: transparent; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: #04203d; border-color: transparent; }
 form button { grid-column: 1 / -1; justify-self: start; }
 #broadcast, #play { margin-top: 14px; }
 .row { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .actions, .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.status { margin: 8px 0 0; color: var(--amber); overflow-wrap: anywhere; }
+.status { margin: 8px 0 0; color: var(--accent); overflow-wrap: anywhere; }
 .status:empty { display: none; }
 .error { color: #ffb1a5; }
-.chip { display: inline-block; border-radius: 20px; padding: 4px 10px; font-weight: 750; background: #d3e2f4; color: #25354e; }
+.chip { display: inline-block; border-radius: 20px; padding: 4px 10px; font-weight: 750; background: #cfe7ff; color: #0d2c52; }
 .level-1 { background: #ffe099; color: #382800; }
 .level-2 { background: #ffb182; color: #46210b; }
 .level-3 { background: #ff9d9e; color: #4b1116; }
@@ -51,19 +51,47 @@ form button { grid-column: 1 / -1; justify-self: start; }
 .message-hi { font-size: 1.12rem; margin-top: 14px; }
 #log { max-height: 340px; overflow: auto; }
 .simulator > p { color: var(--muted); }
-.phone { width: min(100%, 252px); margin: 18px auto; padding: 15px 16px 23px; border: 2px solid #74839a; border-radius: 40px 40px 48px 48px; background: linear-gradient(145deg, #4b5b74, #1b2333 73%); box-shadow: inset 0 0 0 5px #273344, 0 13px 22px #0007; }
-.earpiece { width: 42%; height: 7px; margin: 2px auto 13px; border-radius: 20px; background: repeating-linear-gradient(90deg, #101623 0 4px, #52617a 4px 6px); }
-.lcd { padding: 9px; border: 5px solid #111a24; border-radius: 12px; background: #b9ca9d; color: #1a2a17; font: 700 .8rem/1.4 "Noto Sans Devanagari", "Nirmala UI", monospace; }
-.lcd input { background: #d0ddba; color: #182614; border-color: #586a48; border-radius: 3px; padding: 3px; }
+.phone { width: min(100%, 252px); margin: 18px auto; padding: 15px 16px 23px; border: 2px solid #6f91bd; border-radius: 40px 40px 48px 48px; background: linear-gradient(145deg, #3d608f, #0f1f38 73%); box-shadow: inset 0 0 0 5px #1c3557, 0 13px 22px #0008; }
+.earpiece { width: 42%; height: 7px; margin: 2px auto 13px; border-radius: 20px; background: repeating-linear-gradient(90deg, #0a1426 0 4px, #4d6d96 4px 6px); }
+.lcd { padding: 9px; border: 5px solid #0a1424; border-radius: 12px; background: #a9c6e6; color: #0a2140; font: 700 .8rem/1.4 "Noto Sans Devanagari", "Nirmala UI", monospace; }
+.lcd input { background: #cadff5; color: #0a2140; border-color: #4f6f97; border-radius: 3px; padding: 3px; }
 .lcd label { margin-top: 7px; font-size: .7rem; }
 .lcd-window { overflow: hidden; height: 2.9em; margin-top: 4px; }
 #lcd-message { margin: 0; overflow-wrap: anywhere; }
 .call-keys, .keypad { display: grid; gap: 6px; margin-top: 9px; }
 .call-keys { grid-template-columns: 1fr 1fr; }
 .keypad { grid-template-columns: repeat(3, 1fr); }
-.phone button { padding: 5px 3px; min-height: 35px; border-radius: 11px; box-shadow: 0 2px 0 #0c111a; }
+.phone button { padding: 5px 3px; min-height: 35px; border-radius: 11px; box-shadow: 0 2px 0 #060e1c; }
 #call { color: #b6ffd2; }
 #end { color: #ffb0b5; }
 .note { font-size: .85rem; }
 @media (max-width: 760px) { main { grid-template-columns: 1fr; padding: 18px 12px; gap: 4px; } }
 @media (max-width: 390px) { .panel, .brand { padding: 15px; } }
+
+/* ---- Motion ---- */
+button { transition: transform 120ms ease-out, filter 120ms ease-out; }
+button:active:not(:disabled) { transform: translateY(1px) scale(.97); filter: brightness(.92); }
+.phone button:active:not(:disabled) { box-shadow: 0 0 0 #060e1c; transform: translateY(2px); }
+
+/* Severe-cold label: a few slow breaths when it appears, then still (not an endless loop). */
+.chip.alarm { animation: alarm 1.6s ease-in-out 3; }
+@keyframes alarm { 50% { background: #ffc3c3; transform: scale(1.06); } }
+
+/* Incoming call: the handset buzzes like a vibrating phone, and the LCD backlight comes on. */
+.phone { transform-origin: 50% 70%; }
+.phone.ringing { animation: buzz 900ms cubic-bezier(.36, .07, .19, .97) 1; }
+@keyframes buzz {
+  0%, 100% { transform: none; }
+  10%, 30%, 50%, 70% { transform: translateX(-3px) rotate(-1.5deg); }
+  20%, 40%, 60%, 80% { transform: translateX(3px) rotate(1.5deg); }
+  90% { transform: translateX(-1px); }
+}
+.lcd { transition: background-color 450ms ease-out, box-shadow 450ms ease-out; }
+.lcd.lit { background: #d4ecff; box-shadow: inset 0 0 18px rgba(140, 205, 255, .65); }
+
+@media (prefers-reduced-motion: reduce) {
+  button, button:active:not(:disabled) { transform: none; }
+  .chip.alarm { animation: none; }
+  .phone.ringing { animation: none; }
+  .lcd.lit { box-shadow: none; } /* the backlight colour change still signals the call */
+}

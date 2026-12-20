@@ -111,14 +111,45 @@ function age(timestamp) {
   return `Updated ${Math.floor(minutes / 1440)} d ago`;
 }
 
+// ---- Motion: feedback and state changes only. Content is visible by default if scripts fail. ----
+const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const calm = () => Boolean(reducedMotion?.matches);
+const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+/** Briefly tint an element so a changed value is noticed (colour only: kept under reduced motion). */
+function flash(node) {
+  node?.animate([{ backgroundColor: "rgba(143, 208, 255, .26)" }, { backgroundColor: "rgba(143, 208, 255, 0)" }],
+    { duration: 1400, easing: "ease-out" });
+}
+
+/** Count a temperature down from a warmer value to the forecast low: the night getting colder. */
+function countDown(node, target, suffix) {
+  if (!node || !Number.isFinite(target) || calm()) return;
+  const from = target + 12;
+  const started = performance.now();
+  const duration = 750;
+  const tick = (now) => {
+    const t = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - t, 4);
+    node.textContent = `${(from + (target - from) * eased).toFixed(1)}${suffix}`;
+    if (t < 1) requestAnimationFrame(tick);
+    else node.textContent = `${target}${suffix}`;
+  };
+  requestAnimationFrame(tick);
+}
+
 function beds(shelter) {
   return `${shelter.bedsFree} / ${shelter.capacity} beds free`;
 }
 
+const knownBeds = new Map();
 async function loadShelters() {
   const shelters = await api("/shelters");
+  const changed = [];
   $("shelters").replaceChildren(...shelters.map((shelter) => {
     const row = element("div", null, "row");
+    if (knownBeds.has(shelter.id) && knownBeds.get(shelter.id) !== shelter.bedsFree) changed.push(row);
+    knownBeds.set(shelter.id, shelter.bedsFree);
     row.append(element("strong", shelter.name));
     if (shelter.demo) row.append(" ", element("small", "sample", "chip"));
     row.append(element("div", [areaName(shelter.areaId), beds(shelter), age(shelter.bedsUpdatedAt)].join(" · "), "meta"));
@@ -136,6 +167,7 @@ async function loadShelters() {
     return row;
   }));
   if (!shelters.length) $("shelters").textContent = "No shelters listed.";
+  changed.forEach(flash);
 }
 
 const logTime = new Intl.DateTimeFormat("en-IN", {
@@ -143,13 +175,16 @@ const logTime = new Intl.DateTimeFormat("en-IN", {
 });
 
 let logRequest = 0;
+let seenLog = null;
 async function loadLog() {
   const request = ++logRequest;
   try {
     const log = await api("/log");
     if (request !== logRequest) return;
+    const fresh = [];
     $("log").replaceChildren(...log.map((entry) => {
       const row = element("div", null, "row");
+      if (seenLog && !seenLog.has(entry.id)) fresh.push(row);
       const timestamp = new Date(entry.at);
       row.append(element("strong", entry.workerName || "Unknown worker"), element("div",
         [Number.isNaN(+timestamp) ? entry.at : logTime.format(timestamp) + " IST", entry.channel, entry.status].join(" · "), "meta"));
@@ -159,6 +194,8 @@ async function loadLog() {
       return row;
     }));
     if (!log.length) $("log").textContent = "No deliveries recorded yet.";
+    seenLog = new Set(log.map((entry) => entry.id));
+    fresh.forEach(flash);
     status("log-status");
   } catch (error) {
     if (request === logRequest) {
@@ -223,7 +260,9 @@ function showBulletin(bulletin, worker) {
   const { forecast, shelter } = bulletin;
   const chips = element("div", null, "chips");
   for (const hazard of [bulletin.cold, bulletin.fog]) {
-    chips.append(element("span", hazard.label, `chip level-${hazard.level}`));
+    const chip = element("span", hazard.label, `chip level-${hazard.level}`);
+    if (hazard.level >= 3) chip.classList.add("alarm");
+    chips.append(chip);
   }
   const metrics = element("div", null, "metrics");
   metrics.append(
@@ -246,6 +285,12 @@ function showBulletin(bulletin, worker) {
     hindi, element("p", bulletin.text, "meta")
   );
   $("play").disabled = false;
+  // A new bulletin comes into focus: blur clears as it settles (opacity only under reduced motion).
+  $("bulletin").animate(calm()
+    ? [{ opacity: 0.4 }, { opacity: 1 }]
+    : [{ opacity: 0.35, filter: "blur(6px)", transform: "translateY(8px)" }, { opacity: 1, filter: "blur(0)", transform: "none" }],
+  { duration: calm() ? 200 : 520, easing: EASE_OUT });
+  countDown(metrics.querySelector("strong"), forecast.minTempC, " °C");
 }
 
 function stopVoice() {
@@ -326,7 +371,27 @@ const lcdMessage = $("lcd-message");
 const call = $("call");
 const keypad = $("keypad");
 
+const phoneBody = document.querySelector(".phone");
+const lcdPanel = document.querySelector(".lcd");
+function ring() {
+  clearTimeout(dimTimer);
+  phoneBody.classList.remove("ringing");
+  void phoneBody.offsetWidth; // restart the keyframes on a repeat call
+  phoneBody.classList.add("ringing");
+  lcdPanel.classList.add("lit");
+  litAt = performance.now();
+}
+let litAt = 0, dimTimer = 0;
+/** Backlight stays on at least 2.5 s so a very short message never just flickers; the End key dims at once. */
+function hangUp(now = false) {
+  clearTimeout(dimTimer);
+  const wait = now ? 0 : Math.max(0, 2500 - (performance.now() - litAt));
+  dimTimer = setTimeout(() => lcdPanel.classList.remove("lit"), wait);
+}
+phoneBody.addEventListener("animationend", () => phoneBody.classList.remove("ringing"));
+
 function playCall() {
+  ring();
   lcd.textContent = "Incoming call · ColdCall";
   lcdMessage.textContent = lastCall.message;
   lcdMessage.lang = lastCall.lang;
@@ -342,7 +407,7 @@ function playCall() {
         );
       }
     },
-    end: () => { lcd.textContent = "Press 1 to replay"; },
+    end: () => { lcd.textContent = "Press 1 to replay"; hangUp(); },
     error: (message) => status("phone-status", message, true)
   });
 }
@@ -400,6 +465,7 @@ call.addEventListener("click", () => run([call, dial, ...keypad.children], "phon
 $("end").addEventListener("click", () => {
   callAttempt += 1;
   stopVoice();
+  hangUp(true);
   lcd.textContent = lastCall ? "Call ended · Press 1 to replay" : "Call ended";
   lcdMessage.textContent = "";
 });

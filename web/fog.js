@@ -23,10 +23,10 @@
         gyroControls: false,
         minHeight: 200,
         minWidth: 200,
-        highlightColor: 0xffb661, // warm amber glow, like a distant platform lamp
-        midtoneColor: 0x3b3f6b,
-        lowlightColor: 0x1d2540,
-        baseColor: 0x101629,
+        highlightColor: 0x7fc6ff, // icy blue light through winter fog
+        midtoneColor: 0x2a5490,
+        lowlightColor: 0x112a50,
+        baseColor: 0x08152a,
         blurFactor: 0.62,
         speed: small ? 0.7 : 1.1,
         zoom: small ? 0.6 : 0.85,
