@@ -89,6 +89,15 @@ template, then host `web/` with **AWS Amplify Hosting → Deploy without Git**. 
 - **Fog timing:** two separate fog spells in one night are announced as one window.
 - **Hosting:** production should use CloudFront in front of a private S3 bucket.
 
+## AI tools used
+As the WinterHacks rules ask, here are the AI coding tools used to build this project:
+- **Claude Code** (Anthropic's Claude), used for the backend, AWS SAM template, tests, docs and
+  deployment, working from my idea, decisions and review.
+- **OpenAI Codex CLI**, used for the first version of the NGO dashboard frontend, two code reviews of
+  the backend, and assembling the demo video.
+
+The demo video's narration was generated with Google Translate text-to-speech.
+
 ## Credits
 Forecast data: [Open-Meteo](https://open-meteo.com) (CC BY 4.0). 3D fog background:
 [Vanta.js](https://github.com/tengbao/vanta) on [three.js](https://threejs.org), both MIT. Built
